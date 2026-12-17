@@ -21,6 +21,19 @@ test_that("GraphQL errors are raised", {
   expect_error(graphql_query("{ nope }"), "Cannot query field")
 })
 
+test_that("a refused token raises an authentication error", {
+  httr2::local_mocked_responses(function(req) {
+    httr2::response_json(body = list(data = NULL, errors = list(list(
+      message = "Resolver requires an authenticated user",
+      extensions = list(code = "UNAUTHENTICATED")
+    ))))
+  })
+  withr::local_options(openhexa.quiet_graphql = TRUE)
+  expect_error(graphql_query("{ me { user { id } } }"), class = "openhexa_auth_error")
+  expect_error(graphql_query("{ me { user { id } } }"), class = "openhexa_graphql_error")
+  expect_error(graphql_query("{ me { user { id } } }"), "invalid, revoked or expired")
+})
+
 test_that("graphql_query() warns once per session that the API can change, unless silenced", {
   httr2::local_mocked_responses(function(req) httr2::response_json(body = list(data = list(answer = 42))))
   rlang::reset_message_verbosity("openhexa_graphql_query")

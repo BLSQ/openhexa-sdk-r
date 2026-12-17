@@ -60,6 +60,18 @@ graphql_request <- function(query, variables = list(), client = NULL) {
 
   body <- httr2::resp_body_json(httr2::req_perform(req), simplifyVector = FALSE)
   if (length(body$errors) > 0) {
+    codes <- vapply(body$errors, function(e) e$extensions$code %||% "", character(1))
+    if ("UNAUTHENTICATED" %in% codes) {
+      cli::cli_abort(
+        c(
+          "OpenHEXA refused the API token: it is invalid, revoked or expired.",
+          i = "Call {.fn login} with a new token, or check {.envvar HEXA_TOKEN}.",
+          i = "In a pipeline, the token stops working once the run has finished."
+        ),
+        class = c("openhexa_auth_error", "openhexa_graphql_error", "openhexa_error"),
+        errors = body$errors
+      )
+    }
     messages <- vapply(body$errors, function(e) e$message %||% "Unknown error", character(1))
     cli::cli_abort(
       c("The OpenHEXA API returned an error.", rlang::set_names(messages, "x")),
