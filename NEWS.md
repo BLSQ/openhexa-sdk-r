@@ -1,3 +1,10 @@
+## [0.1.3](https://github.com/BLSQ/openhexa-sdk-r/compare/v0.1.2...v0.1.3) (2026-12-17)
+
+
+### Bug Fixes
+
+* raise openhexa_auth_error when the API refuses the token ([#6](https://github.com/BLSQ/openhexa-sdk-r/issues/6)) ([32306e4](https://github.com/BLSQ/openhexa-sdk-r/commit/32306e42178ab7d415023fdbc2d5e3ac73a94bba))
+
 ## [0.1.2](https://github.com/BLSQ/openhexa-sdk-r/compare/v0.1.1...v0.1.2) (2026-11-04)
 
 
